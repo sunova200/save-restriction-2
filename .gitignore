@@ -1,0 +1,31 @@
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Python virtual environments and cache
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.so
+
+# Telegram/Pyrogram session and database files
+*.session
+*.session-journal
+
+# Runtime output
+logs/
+*.log
+logs.txt
+downloads/
+
+# VS Code and OS files
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Packaging/build output
+build/
+dist/
+*.egg-info/

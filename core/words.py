@@ -1,7 +1,3 @@
-# cantarella
-# Don't Remove Credit
-# Telegram Channel @cantarellabots
-
 from pyrogram import Client, filters
 from pyrogram.types import Message
 from database.db import db
@@ -23,15 +19,12 @@ async def rem_del_word(client: Client, message: Message):
     words = message.command[1:]
     await db.remove_delete_words(message.from_user.id, words)
     await message.reply_text(f"**Removed {len(words)} words from delete list.**")
-# cantarella
-# Don't Remove Credit
-# Telegram Channel @cantarellabots
 
 @Client.on_message(filters.command("set_repl_word") & filters.private)
 async def set_repl_word(client: Client, message: Message):
     # Syntax: /set_repl_word target replacement
     if len(message.command) < 3:
-        return await message.reply_text("**Usage:** `/set_repl_word target replacement`\n\nExample: `/set_repl_word @OldChannel @NewChannel`")
+        return await message.reply_text("**Usage:** `/set_repl_word target replacement`\n\nExample: `/set_repl_word OldWord NewWord`")
     
     target = message.command[1]
     replacement = message.command[2]
@@ -48,6 +41,3 @@ async def rem_repl_word(client: Client, message: Message):
     await db.remove_replace_words(message.from_user.id, [target])
     await message.reply_text(f"**Removed replacement for:** `{target}`")
 
-# cantarella
-# Don't Remove Credit
-# Telegram Channel @cantarellabots

@@ -1,8 +1,15 @@
-import os
 from pyrogram import Client, filters, enums
 from pyrogram.types import Message, InlineKeyboardMarkup, InlineKeyboardButton, CallbackQuery
 from database.db import db
 from core.strings import COMMANDS_TXT
+def _settings_buttons():
+    return [
+        [InlineKeyboardButton("Thumbnail", callback_data="thumb_btn"), InlineKeyboardButton("Caption", callback_data="caption_btn")],
+        [InlineKeyboardButton("Delete Words", callback_data="del_words_btn"), InlineKeyboardButton("Replace Words", callback_data="repl_words_btn")],
+        [InlineKeyboardButton("Commands", callback_data="cmd_list_btn")],
+        [InlineKeyboardButton("Close", callback_data="close_btn")]
+    ]
+
 # ======================================================
 # /settings - Enhanced Professional Settings Menu
 # ======================================================
@@ -15,23 +22,8 @@ async def settings_menu(client: Client, message: Message):
     # Fetch real status
     is_premium = await db.check_premium(user_id)
     premium_badge = "💎 Premium Member" if is_premium else "👤 Free User"
-    buttons = InlineKeyboardMarkup([
-        [InlineKeyboardButton("📜 Commands List", callback_data="cmd_list_btn")],
-        [InlineKeyboardButton("📊 My Usage Stats", callback_data="user_stats_btn")],
-        [InlineKeyboardButton("🗑 Dump Chat", callback_data="dump_chat_btn")],
-        [
-            InlineKeyboardButton("🖼 Thumbnail", callback_data="thumb_btn"),
-            InlineKeyboardButton("📝 Caption", callback_data="caption_btn")
-        ],
-        [InlineKeyboardButton("❌ Close Menu", callback_data="close_btn")]
-    ])
-    text = (
-        f"<b>⚙️ Settings Panel</b>\n"
-        f"━━━━━━━━━━━━━━━━━━\n"
-        f"<b>Account:</b> {premium_badge}\n"
-        f"<b>User ID:</b> <code>{user_id}</code>\n\n"
-        f"<i>Select an option below to customize your experience.</i>"
-    )
+    buttons = InlineKeyboardMarkup(_settings_buttons())
+    text = "<b>⚙️ Settings</b>\n\n<i>Choose an option:</i>"
     await message.reply_text(text, reply_markup=buttons, parse_mode=enums.ParseMode.HTML)
 # ======================================================
 # /commands - Direct Access to Commands List
@@ -39,7 +31,7 @@ async def settings_menu(client: Client, message: Message):
 @Client.on_message(filters.command("commands") & filters.private)
 async def direct_commands(client: Client, message: Message):
     buttons = InlineKeyboardMarkup([
-        [InlineKeyboardButton("⚙️ Open Settings", callback_data="settings_back_btn"), InlineKeyboardButton("❌ Close", callback_data="close_btn")]
+        [InlineKeyboardButton("Settings", callback_data="settings_back_btn"), InlineKeyboardButton("Close", callback_data="close_btn")]
     ])
     await message.reply_text(
         COMMANDS_TXT,
@@ -89,13 +81,13 @@ async def set_dump_chat(client: Client, message: Message):
 # ======================================================
 # Callbacks - Full Settings Navigation
 # ======================================================
-@Client.on_callback_query(filters.regex("^(cmd_list_btn|dump_chat_btn|thumb_btn|caption_btn|user_stats_btn|settings_back_btn|close_btn)$"))
+@Client.on_callback_query(filters.regex("^(cmd_list_btn|dump_chat_btn|thumb_btn|caption_btn|del_words_btn|repl_words_btn|user_stats_btn|settings_back_btn|close_btn)$"))
 async def settings_callbacks(client: Client, callback_query: CallbackQuery):
     data = callback_query.data
     user_id = callback_query.from_user.id
    
     # Common back/close buttons
-    back_close = [[InlineKeyboardButton("⬅️ Back", callback_data="settings_back_btn"), InlineKeyboardButton("❌ Close", callback_data="close_btn")]]
+    back_close = [[InlineKeyboardButton("Back", callback_data="settings_back_btn"), InlineKeyboardButton("Close", callback_data="close_btn")]]
     if data == "cmd_list_btn":
         await callback_query.edit_message_text(
             COMMANDS_TXT,
@@ -127,17 +119,31 @@ async def settings_callbacks(client: Client, callback_query: CallbackQuery):
         await callback_query.edit_message_text(text, reply_markup=InlineKeyboardMarkup(back_close), parse_mode=enums.ParseMode.HTML)
     elif data == "thumb_btn":
         thumb = await db.get_thumbnail(user_id)
-        if thumb and os.path.exists(thumb):
-            await callback_query.message.reply_photo(
-                thumb,
-                caption="<b>🖼 Your Current Custom Thumbnail</b>\n\n<i>Send a new photo to update • /del_thumb to remove</i>",
-                parse_mode=enums.ParseMode.HTML
-            )
-            await callback_query.answer("Thumbnail preview sent below 👇")
+        if thumb:
+            try:
+                await callback_query.message.reply_photo(
+                    thumb,
+                    caption="<b>🖼 Your Custom Thumbnail</b>\n\n<i>Reply to a photo with /set_thumb to change • /del_thumb to remove</i>",
+                    parse_mode=enums.ParseMode.HTML
+                )
+                await callback_query.answer("Thumbnail preview sent below")
+                await callback_query.edit_message_text(
+                    "<b>🖼 Custom Thumbnail Active</b>\n\n"
+                    "<i>Use /set_thumb (reply to a photo) to change • /del_thumb to remove.</i>",
+                    reply_markup=InlineKeyboardMarkup(back_close),
+                    parse_mode=enums.ParseMode.HTML
+                )
+            except Exception:
+                await callback_query.edit_message_text(
+                    "<b>🖼 Custom Thumbnail Active</b>\n\n"
+                    "<i>Use /set_thumb (reply to a photo) to change • /del_thumb to remove.</i>",
+                    reply_markup=InlineKeyboardMarkup(back_close),
+                    parse_mode=enums.ParseMode.HTML
+                )
         else:
             await callback_query.edit_message_text(
                 "<b>🖼 No Custom Thumbnail Set</b>\n\n"
-                "<i>Send a photo to set as default thumbnail for uploads.</i>",
+                "<i>Reply to a photo with /set_thumb to set your thumbnail.</i>",
                 reply_markup=InlineKeyboardMarkup(back_close),
                 parse_mode=enums.ParseMode.HTML
             )
@@ -178,34 +184,36 @@ async def settings_callbacks(client: Client, callback_query: CallbackQuery):
             f"<b>Plan:</b> {'💎 Premium' if is_premium else '👤 Free'}\n"
             f"<b>Daily Limit:</b> <code>{limit_text}</code>\n"
             f"<b>Today's Usage:</b> <code>{usage_text}</code>\n\n"
-            f"<i>Upgrade to Premium for unlimited downloads!</i>"
+        )
+        await callback_query.edit_message_text(text, reply_markup=InlineKeyboardMarkup(back_close), parse_mode=enums.ParseMode.HTML)
+    elif data == "del_words_btn":
+        words = await db.get_delete_words(user_id)
+        current = "\n".join(f"• <code>{w}</code>" for w in words) if words else "<i>None</i>"
+        text = (
+            "<b>🗑 Delete Words</b>\n\n"
+            f"<b>Current:</b>\n{current}\n\n"
+            "<b>Add:</b> <code>/set_del_word word1 word2</code>\n"
+            "<b>Remove:</b> <code>/rem_del_word word1 word2</code>\n\n"
+            "<i>Deleted words are removed from filenames and captions.</i>"
+        )
+        await callback_query.edit_message_text(text, reply_markup=InlineKeyboardMarkup(back_close), parse_mode=enums.ParseMode.HTML)
+    elif data == "repl_words_btn":
+        words = await db.get_replace_words(user_id)
+        current = "\n".join(f"• <code>{k}</code> → <code>{v}</code>" for k, v in words.items()) if words else "<i>None</i>"
+        text = (
+            "<b>🔁 Replace Words</b>\n\n"
+            f"<b>Current:</b>\n{current}\n\n"
+            "<b>Set:</b> <code>/set_repl_word target replacement</code>\n"
+            "<b>Remove:</b> <code>/rem_repl_word target</code>\n\n"
+            "<i>Applies to filenames and captions.</i>"
         )
         await callback_query.edit_message_text(text, reply_markup=InlineKeyboardMarkup(back_close), parse_mode=enums.ParseMode.HTML)
     elif data == "settings_back_btn":
-        # Re-render main menu
-        is_premium = await db.check_premium(user_id)
-        premium_badge = "💎 Premium Member" if is_premium else "👤 Free User"
-       
-        buttons = InlineKeyboardMarkup([
-            [InlineKeyboardButton("📜 Commands List", callback_data="cmd_list_btn")],
-            [InlineKeyboardButton("📊 My Usage Stats", callback_data="user_stats_btn")],
-            [InlineKeyboardButton("🗑 Dump Chat", callback_data="dump_chat_btn")],
-            [
-                InlineKeyboardButton("🖼 Thumbnail", callback_data="thumb_btn"),
-                InlineKeyboardButton("📝 Caption", callback_data="caption_btn")
-            ],
-            [InlineKeyboardButton("❌ Close Menu", callback_data="close_btn")]
-        ])
-       
-        text = (
-            f"<b>⚙️ Settings Panel</b>\n"
-            f"━━━━━━━━━━━━━━━━━━\n"
-            f"<b>Account:</b> {premium_badge}\n"
-            f"<b>User ID:</b> <code>{user_id}</code>\n\n"
-            f"<i>Select an option below to customize your experience.</i>"
+        await callback_query.edit_message_text(
+            "<b>⚙️ Settings</b>\n\n<i>Choose an option:</i>",
+            reply_markup=InlineKeyboardMarkup(_settings_buttons()),
+            parse_mode=enums.ParseMode.HTML
         )
-       
-        await callback_query.edit_message_text(text, reply_markup=buttons, parse_mode=enums.ParseMode.HTML)
     elif data == "close_btn":
         await callback_query.message.delete()
     await callback_query.answer()

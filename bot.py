@@ -46,7 +46,7 @@ LOGO = r"""
 class Bot(Client):
     def __init__(self):
         super().__init__(
-            name="cantarella_Login_Bot",
+            name="save_restricted_bot",
             api_id=API_ID,
             api_hash=API_HASH,
             bot_token=BOT_TOKEN,
@@ -104,8 +104,7 @@ class Bot(Client):
             f"<b><i>🤖 Bot Successfully Started ♻️</i></b>\n\n"
             f"<b>Bot:</b> @{me.username}\n"
             f"<b>Users:</b> <code>{user_count} / 200</code>\n"
-            f"<b>Time:</b> <code>{now.strftime('%I:%M %p')} IST</code>\n\n"
-            f"<b>Developed by @cantarellabots</b>"
+            f"<b>Time:</b> <code>{now.strftime('%I:%M %p')} IST</code>"
         )
 
         try:
@@ -132,7 +131,6 @@ class Bot(Client):
             BotCommand("logout", "Logout"),
             BotCommand("cancel", "Cancel current action"),
             BotCommand("myplan", "Check your plan"),
-            BotCommand("premium", "Premium info"),
             BotCommand("setchat", "Set target chat"),
             BotCommand("set_thumb", "Set thumbnail"),
             BotCommand("view_thumb", "View thumbnail"),

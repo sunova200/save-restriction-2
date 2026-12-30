@@ -1,77 +1,191 @@
-<h1 align="center">
-  Save Restricted Content Bot
-</h1>
+# 🚀 Save Restricted Content Bot (Advanced)
 
-A Telegram bot to save restricted content from channels and groups, with features like custom thumbnails, batch extraction, and support for large file uploads.
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.10+-blue?logo=python&style=for-the-badge">
+  <img src="https://img.shields.io/badge/Library-Pyrogram-yellow?logo=telegram&style=for-the-badge">
+  <img src="https://img.shields.io/badge/Database-MongoDB-green?logo=mongodb&style=for-the-badge">
+  <img src="https://img.shields.io/badge/Status-Stable-success?style=for-the-badge">
+</p>
 
-## Features
-- Extract content from both public and private channels/groups.
-- Custom bot functionality via `/setbot`.
-- 128-bit encryption for session data.
-- Rename and forward content to other channels or users.
-- Extract restricted content from other bots.
-- `/login` method along with session-based login.
-- Custom captions and thumbnails.
-- Delete or replace words in filenames and captions.
-- Download videos/audio from YouTube, Instagram, and 100+ sites.
-- Supports 4GB file uploads with premium string sessions.
-- File splitter for non-premium accounts.
-- Directly upload to topics in topic-enabled groups.
-- Real-time download and upload progress.
+<p align="center">
+<b>A cleaner and improved version of the Save Restricted Content Bot with a better structure, smoother workflow, and practical features for real usage.</b>
+</p>
 
-## Commands
-- `/start` - Start the bot
-- `/batch` - Extract content in bulk
-- `/single` - Process a single link
-- `/login` - Login to your Telegram account
-- `/logout` - Logout from the bot
-- `/setbot` - Add your custom bot
-- `/rembot` - Remove your custom bot
-- `/dl` - Download videos from 30+ sites
-- `/adl` - Download audio from 30+ sites
-- `/settings` - Personalize settings
-- `/help` - How to use guide
-- `/commands` - View all commands
-- `/id` - View user ID, chat ID
-- `/status` - Check your plan details
-- `/plan` - Check premium plans
-- `/cancel` - Cancel ongoing process
+<p align="center">
+  <a href="https://github.com/abhinai2244/SAVE-RESTRICT-BOT">
+    <img src="https://img.shields.io/badge/View-Original%20Repository-black?style=for-the-badge&logo=github">
+  </a>
+</p>
 
-## Required Variables
-- `API_ID` - Your API ID from https://my.telegram.org
-- `API_HASH` - Your API Hash from https://my.telegram.org
-- `BOT_TOKEN` - Bot token from @BotFather
-- `OWNER_ID` - User ID(s) of bot owner(s)
-- `MONGO_DB` - MongoDB connection URL
-- `LOG_GROUP` - Log channel/group ID
-- `FORCE_SUB` - Channel ID for forced subscription
-- `FREEMIUM_LIMIT` - Default limit: 50
-- `PREMIUM_LIMIT` - Default limit: 500
-- `STRING` - Optional premium session string
-- `YT_COOKIES` - YouTube cookies
-- `INSTA_COOKIES` - Instagram cookies
+---
 
-## Deployment
+## 🔗 Quick Links
 
-### VPS
+<p align="center">
+  <a href="#-features"><img src="https://img.shields.io/badge/Features-View-blue?style=for-the-badge"></a>
+  <a href="#-deployment"><img src="https://img.shields.io/badge/Deployment-Setup-green?style=for-the-badge"></a>
+  <a href="#-commands"><img src="https://img.shields.io/badge/Commands-List-orange?style=for-the-badge"></a>
+  <a href="#-support"><img src="https://img.shields.io/badge/Support-Telegram-blue?style=for-the-badge&logo=telegram"></a>
+</p>
+
+---
+
+# 🚀 Features
+
+<details open>
+<summary><b>📦 Core Features</b></summary>
+
+- **Save Restricted Content** — Download text, media, and files from restricted channels.
+- **Batch Mode** — Bulk download messages from public or private channels with auto-detection.
+- **User Login** — Login using `/login` to enable downloading capabilities.
+
+### ⚙️ Customization
+
+- Set custom captions (`/set_caption`)
+- Set custom thumbnails (`/set_thumb`)
+- Auto-delete or replace specific words
+
+### 💎 Premium System
+
+- Built-in system for free and premium users
+- Admin-controlled premium access
+
+### 👑 Admin Tools
+
+- Broadcast messages
+- Ban / Unban users
+- Manage premium status
+
+### 🧠 Persistent Storage
+
+- MongoDB-based user data and settings
+
+### ☁️ Keep Alive
+
+
+</details>
+
+---
+
+# 🛠 Deployment
+
+## ✅ Prerequisites
+
+- Python **3.10+**
+- MongoDB Database
+- Telegram API ID & Hash
+- Bot Token
+
+---
+
+## ⚙️ Environment Variables
+
+<details>
+<summary><b>Click to Expand</b></summary>
+
+| Variable        | Description                                |
+| --------------- | ------------------------------------------ |
+| `BOT_TOKEN`     | Telegram Bot Token from BotFather          |
+| `API_ID`        | Telegram API ID                            |
+| `API_HASH`      | Telegram API Hash                          |
+| `ADMINS`        | Comma-separated Admin User IDs             |
+| `DB_URI`        | MongoDB Connection String                  |
+| `DB_NAME`       | Database Name (default: `SaveRestricted2`) |
+| `LOG_CHANNEL`   | Channel ID for logging users and errors    |
+| `ERROR_MESSAGE` | Send error messages to users               |
+| `KEEP_ALIVE`    | Use an uptime service like UptimeRobot     |
+
+</details>
+
+---
+
+## 💻 Local Setup
+
+<details open>
+<summary><b>Installation Steps</b></summary>
+
+### Clone the repository
+
 ```bash
-sudo apt update && sudo apt install ffmpeg git python3-pip
-git clone your_repo_link
-cd your_repo_name
-pip3 install -r requirements.txt
-python3 main.py
+git clone https://github.com/abhinai2244/SAVE-RESTRICT-BOT.git
+cd save-restricted-content-bot
 ```
 
-### Heroku
-1. Fork the repo
-2. Click Deploy
-3. Enter required variables and deploy
+### Install dependencies
 
-### Docker
 ```bash
-docker build -t save-bot .
-docker run -e API_ID=your_id -e API_HASH=your_hash -e BOT_TOKEN=your_token save-bot
+pip install -r requirements.txt
 ```
 
-## License
-This project is licensed under the GNU General Public License v3.0.
+### Run the bot
+
+```bash
+python bot.py
+```
+
+</details>
+
+---
+
+## 🐳 Docker
+
+```bash
+docker build -t save-restricted-bot .
+docker run -d --env-file .env save-restricted-bot
+```
+
+---
+
+# 📝 Commands
+
+## 👤 User Commands
+
+<details>
+<summary><b>Click to Expand</b></summary>
+
+| Command     | Action                   |
+| ----------- | ------------------------ |
+| `/start`    | Start the bot            |
+| `/help`     | Get help information     |
+| `/login`    | Login to your account    |
+| `/logout`   | Logout from your account |
+| `/cancel`   | Cancel batch process     |
+| `/settings` | Open settings menu       |
+| `/myplan`   | Check your current plan  |
+| `/premium`  | View premium details     |
+
+### ⚙️ Customization
+
+- `/set_caption`
+- `/see_caption`
+- `/del_caption`
+- `/set_thumb`
+- `/view_thumb`
+- `/del_thumb`
+- `/thumb_mode`
+- `/set_del_word`
+- `/rem_del_word`
+- `/set_repl_word`
+- `/rem_repl_word`
+- `/setchat`
+
+</details>
+
+---
+
+## 👑 Admin Commands
+
+<details>
+<summary><b>Click to Expand</b></summary>
+
+- `/broadcast`
+- `/ban` / `/unban`
+- `/add_premium` / `/remove_premium`
+- `/users`
+- `/premium_users`
+- `/set_dump`
+- `/dblink`
+
+</details>
+
+---
